@@ -22,6 +22,15 @@ select,input{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--
 .result .n{font-size:40px;font-weight:700;line-height:1.1}
 .result .s{font-size:13px;opacity:.85;margin-top:6px}
 .note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+.sep{margin-top:16px}
+h2{font-size:16px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g span,.tr span{display:block;font-size:12px;color:var(--muted)}
+.g b{font-size:17px;font-weight:600}
+.tr{margin-top:14px;font-size:14px;line-height:1.45}
+.sgres{margin-top:14px;text-align:center;border:1px solid var(--line);border-radius:12px;padding:14px}
+.sgres .n{font-size:30px;font-weight:700}
+.sgres .s{font-size:13px;color:var(--muted);margin-top:4px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -43,7 +52,23 @@ select,input{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--
     <div class="n" id="out">0.00 ct</div>
     <div class="s" id="sub">Enter length, width and depth</div>
   </div>
+  <div class='card sep'><h2 id='infoTitle'>Stone info</h2><div id='info'></div></div>
   <div class="note">Estimate: L × W × D × shape factor × specific gravity. Real weight varies with cut, depth and girdle, so check against a scale.</div>
+  <div class='card sep'>
+    <h2>SG calculator</h2>
+    <label for='sshape'>Shape</label>
+    <select id='sshape'></select>
+    <label>Size in mm</label>
+    <div class='row'>
+      <input id='sl' type='text' inputmode='decimal' autocomplete='off' placeholder='Length'>
+      <input id='sw' type='text' inputmode='decimal' autocomplete='off' placeholder='Width'>
+      <input id='sd' type='text' inputmode='decimal' autocomplete='off' placeholder='Depth'>
+    </div>
+    <label for='sct'>Weight in carat (needed to get SG)</label>
+    <input id='sct' type='text' inputmode='decimal' autocomplete='off' placeholder='e.g. 2.35'>
+    <div class='sgres'><div class='n' id='sgout'>–</div><div class='s' id='sgsub'>Enter size, shape and carat weight</div></div>
+    <div class='note'>SG is worked back from the same shape-factor estimate, so treat it as a rough guide for narrowing down the stone, not a replacement for a hydrostatic test.</div>
+  </div>
 </div>
 <script>
 const stones={"Diamond":3.52,"Ruby":4.00,"Sapphire":4.00,"Emerald":2.72,"Aquamarine":2.72,"Morganite":2.80,"Amethyst":2.65,"Citrine":2.65,"Quartz":2.65,"Topaz":3.53,"Tourmaline":3.06,"Garnet (almandine)":4.05,"Garnet (pyrope)":3.78,"Peridot":3.34,"Spinel":3.60,"Tanzanite":3.35,"Zircon":4.65,"Alexandrite":3.73,"Moissanite":3.22,"Cubic zirconia":5.80,"Kunzite":3.18,"Iolite":2.61,"Opal":2.10,"Jadeite":3.34,"Lapis lazuli":2.75,"Turquoise":2.75};
@@ -60,7 +85,53 @@ function calc(){
   $("out").textContent=ct.toFixed(2)+" ct";
   $("sub").textContent=$("stone").value+" · SG "+sg+" · "+$("shape").value;
 }
-["stone","shape","l","w","d"].forEach(id=>$(id).addEventListener("input",calc));
+const info={
+'Diamond':{ri:2.417,t:'2.417',h:'10',tr:'HPHT and irradiation (colour), laser drilling, fracture filling'},
+'Ruby':{ri:1.766,t:'1.762–1.770',h:'9',tr:'Heat (very common), lead-glass filling, flux healing, diffusion'},
+'Sapphire':{ri:1.766,t:'1.762–1.770',h:'9',tr:'Heat (very common), beryllium diffusion, fracture filling'},
+'Emerald':{ri:1.58,t:'1.565–1.602',h:'7.5–8',tr:'Oil or resin filling of fissures (very common)'},
+'Aquamarine':{ri:1.578,t:'1.567–1.590',h:'7.5–8',tr:'Heat (green to blue), sometimes irradiation'},
+'Morganite':{ri:1.586,t:'1.572–1.600',h:'7.5–8',tr:'Heat (orange to pink), irradiation'},
+'Amethyst':{ri:1.548,t:'1.544–1.553',h:'7',tr:'Heat (can turn to citrine), irradiation'},
+'Citrine':{ri:1.548,t:'1.544–1.553',h:'7',tr:'Heat-treated amethyst or smoky quartz is common'},
+'Quartz':{ri:1.548,t:'1.544–1.553',h:'7',tr:'Irradiation, heat, surface coatings'},
+'Topaz':{ri:1.623,t:'1.619–1.627',h:'8',tr:'Irradiation plus heat (blue), surface coatings (mystic)'},
+'Tourmaline':{ri:1.634,t:'1.624–1.644',h:'7–7.5',tr:'Heat, irradiation (pink and red), fracture filling'},
+'Garnet (almandine)':{ri:1.79,t:'1.75–1.83',h:'7–7.5',tr:'Usually untreated'},
+'Garnet (pyrope)':{ri:1.73,t:'1.714–1.742',h:'7–7.5',tr:'Usually untreated'},
+'Peridot':{ri:1.672,t:'1.654–1.690',h:'6.5–7',tr:'Usually untreated'},
+'Spinel':{ri:1.718,t:'1.712–1.762',h:'8',tr:'Usually untreated, occasional heat'},
+'Tanzanite':{ri:1.695,t:'1.691–1.700',h:'6.5–7',tr:'Heat (brown zoisite to blue/violet), coatings'},
+'Zircon':{ri:1.95,t:'1.925–1.984',h:'6.5–7.5',tr:'Heat (blue, colourless), irradiation effects'},
+'Alexandrite':{ri:1.75,t:'1.746–1.755',h:'8.5',tr:'Usually untreated; synthetics are common'},
+'Moissanite':{ri:2.67,t:'2.648–2.691',h:'9.25',tr:'Usually none (lab-grown); heat for colour'},
+'Cubic zirconia':{ri:2.15,t:'≈2.15',h:'8–8.5',tr:'Coatings, colour doping (lab-made)'},
+'Kunzite':{ri:1.668,t:'1.660–1.676',h:'6.5–7',tr:'Irradiation, heat'},
+'Iolite':{ri:1.547,t:'1.542–1.551',h:'7–7.5',tr:'Usually untreated'},
+'Opal':{ri:1.45,t:'1.37–1.47',h:'5.5–6.5',tr:'Smoke or sugar treatment, resin impregnation, dyeing, doublets/triplets'},
+'Jadeite':{ri:1.66,t:'≈1.66 (spot)',h:'6.5–7',tr:'Bleaching and polymer impregnation (B), dyeing (C)'},
+'Lapis lazuli':{ri:1.5,t:'≈1.50 (spot)',h:'5–5.5',tr:'Dyeing, wax or resin impregnation'},
+'Turquoise':{ri:1.62,t:'1.610–1.650 (spot)',h:'5–6',tr:'Stabilisation with resin, dyeing, reconstitution'}
+};
+function renderInfo(){
+  const s=$('stone').value,i=info[s],ca=Math.asin(1/i.ri)*180/Math.PI;
+  $('infoTitle').textContent=s;
+  $('info').innerHTML="<div class='g'><div><span>Refractive index</span><b>"+i.t+"</b></div><div><span>Critical angle</span><b>"+ca.toFixed(1)+"°</b></div><div><span>Mohs hardness</span><b>"+i.h+"</b></div><div><span>Specific gravity</span><b>"+stones[s]+"</b></div></div><div class='tr'><span>Common treatments</span>"+i.tr+"</div>";
+}
+const val=id=>parseFloat(String($(id).value).trim().replace(/,/g,'.').replace(/[^0-9.]/g,''));
+for(const k in shapes)$('sshape').add(new Option(k,k));
+function sgCalc(){
+  const l=val('sl'),w=val('sw'),d=val('sd'),ct=val('sct'),f=shapes[$('sshape').value];
+  if(!(l>0&&w>0&&d>0&&ct>0)){$('sgout').textContent='–';$('sgsub').textContent='Enter size, shape and carat weight';return}
+  const sg=ct/(l*w*d*f);
+  $('sgout').textContent='SG '+sg.toFixed(2);
+  const m=Object.keys(stones).map(k=>[k,Math.abs(stones[k]-sg)]).filter(a=>a[1]<=0.12).sort((a,b)=>a[1]-b[1]).slice(0,5).map(a=>a[0]);
+  $('sgsub').textContent=m.length?'Close to: '+m.join(', '):'No close match in the list';
+}
+['stone','shape','l','w','d'].forEach(id=>$(id).addEventListener('input',calc));
+$('stone').addEventListener('input',renderInfo);
+['sshape','sl','sw','sd','sct'].forEach(id=>$(id).addEventListener('input',sgCalc));
+renderInfo();sgCalc();
 calc();
 </script>
 </body>
