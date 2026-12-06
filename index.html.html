@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gem Weight Calculator</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--text:#1d1b18;--muted:#6f6a60;--line:#ddd7ca;--accent:#2f6f5e;--accent-t:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--text:#eeece6;--muted:#9a968c;--line:#33373d;--accent:#5fb89f;--accent-t:#0e1512}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--text:#eeece6;--muted:#9a968c;--line:#33373d;--accent:#5fb89f;--accent-t:#0e1512}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:16px}
+.wrap{max-width:440px;margin:0 auto}
+h1{font-size:22px;margin:8px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:13px;color:var(--muted);margin:12px 0 4px}
+label:first-child{margin-top:0}
+select,input{width:100%;font-size:17px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text)}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.result{margin-top:16px;text-align:center;background:var(--accent);color:var(--accent-t);border-radius:14px;padding:18px}
+.result .n{font-size:40px;font-weight:700;line-height:1.1}
+.result .s{font-size:13px;opacity:.85;margin-top:6px}
+.note{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.4}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Gem Weight Calculator</h1>
+  <div class="card">
+    <label for="stone">Stone</label>
+    <select id="stone"></select>
+    <label for="shape">Shape</label>
+    <select id="shape"></select>
+    <label>Size in mm</label>
+    <div class="row">
+      <input id="l" type="text" inputmode="decimal" autocomplete="off" placeholder="Length">
+      <input id="w" type="text" inputmode="decimal" autocomplete="off" placeholder="Width">
+      <input id="d" type="text" inputmode="decimal" autocomplete="off" placeholder="Depth">
+    </div>
+  </div>
+  <div class="result">
+    <div class="n" id="out">0.00 ct</div>
+    <div class="s" id="sub">Enter length, width and depth</div>
+  </div>
+  <div class="note">Estimate: L × W × D × shape factor × specific gravity. Real weight varies with cut, depth and girdle, so check against a scale.</div>
+</div>
+<script>
+const stones={"Diamond":3.52,"Ruby":4.00,"Sapphire":4.00,"Emerald":2.72,"Aquamarine":2.72,"Morganite":2.80,"Amethyst":2.65,"Citrine":2.65,"Quartz":2.65,"Topaz":3.53,"Tourmaline":3.06,"Garnet (almandine)":4.05,"Garnet (pyrope)":3.78,"Peridot":3.34,"Spinel":3.60,"Tanzanite":3.35,"Zircon":4.65,"Alexandrite":3.73,"Moissanite":3.22,"Cubic zirconia":5.80,"Kunzite":3.18,"Iolite":2.61,"Opal":2.10,"Jadeite":3.34,"Lapis lazuli":2.75,"Turquoise":2.75};
+const shapes={"Round":0.0018,"Oval":0.0020,"Cushion":0.0020,"Emerald cut":0.0025,"Asscher":0.0023,"Princess":0.0023,"Radiant":0.0024,"Pear":0.0018,"Marquise":0.00155,"Heart":0.0019,"Baguette":0.0028,"Triangle":0.0017};
+const $=id=>document.getElementById(id);
+for(const k in stones)$("stone").add(new Option(k,k));
+for(const k in shapes)$("shape").add(new Option(k,k));
+function calc(){
+  const num=id=>parseFloat(String($(id).value).trim().replace(/,/g,".").replace(/[^0-9.]/g,""));
+  const l=num("l"),w=num("w"),d=num("d");
+  const sg=stones[$("stone").value],f=shapes[$("shape").value];
+  if(!(l>0&&w>0&&d>0)){$("out").textContent="0.00 ct";$("sub").textContent="Enter length, width and depth";return}
+  const ct=l*w*d*f*sg;
+  $("out").textContent=ct.toFixed(2)+" ct";
+  $("sub").textContent=$("stone").value+" · SG "+sg+" · "+$("shape").value;
+}
+["stone","shape","l","w","d"].forEach(id=>$(id).addEventListener("input",calc));
+calc();
+</script>
+</body>
+</html>
